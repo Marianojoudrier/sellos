@@ -134,7 +134,7 @@ function render(){
     g+=`<div class="st${on?" on":""}${sm[i]?" prize":""}${on&&prevCount!=null&&i>prevCount?" new":""}" style="--r:${r}deg"><div class="dot">${on?SCI:i}</div>${sm[i]?`<small${(d.used||[]).includes(i)?' class="used"':""}>${esc(sm[i])}</small>`:""}</div>`}
   prevCount=cnt;
   const r=avail(cnt,d.used), n=nextS(cnt);
-  const st=cnt>=max?`¡Tarjeta completa! Premio disponible: <b>${esc(r?r.label:"")}</b>`:(r?`Descuento para canjear: <b>${esc(r.label)}</b>. `:"")+(n?`Faltan ${n.n-cnt} sello${n.n-cnt>1?"s":""} para <b>${esc(n.label)}</b>.`:"");
+  const st=cnt>=max?`¡Tarjeta completa! Premio disponible: <b>${esc(r?r.label:"")}</b>`:(r?`Descuento para canjear: <b>${esc(r.label)}</b>. `:"")+(n?`Falta${n.n-cnt>1?"n":""} ${n.n-cnt} sello${n.n-cnt>1?"s":""} para <b>${esc(n.label)}</b>.`:"");
   const H=[...(d.history||[])].reverse().slice(0,12);
   const link=location.origin+location.pathname+"?b="+encodeURIComponent(B)+"&k="+C;
   $("#shop").textContent=prog.shop||"Barbería";document.title=(prog.shop||"Barbería")+" · mi tarjeta";

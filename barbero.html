@@ -148,7 +148,7 @@ function render(){
   let g="";for(let i=1;i<=max;i++){const on=i<=cnt,r=((i*37)%17)-8;g+=`<div class="st${on?" on":""}${sm[i]?" prize":""}${on&&lastCount!=null&&i>lastCount?" new":""}" style="--r:${r}deg"><div class="dot">${on?SCI:i}</div>${sm[i]?`<small${(d.used||[]).includes(i)?' class="used"':""}>${esc(sm[i])}</small>`:""}</div>`}
   lastCount=cnt;
   const r=avail(cnt,d.used), n=nextS(cnt);
-  const stt=cnt>=max?`¡Tarjeta completa! Premio disponible: <b>${esc(r?r.label:"")}</b>`:(r?`Descuento para canjear: <b>${esc(r.label)}</b>. `:"")+(n?`Faltan ${n.n-cnt} sello${n.n-cnt>1?"s":""} para <b>${esc(n.label)}</b>.`:"");
+  const stt=cnt>=max?`¡Tarjeta completa! Premio disponible: <b>${esc(r?r.label:"")}</b>`:(r?`Descuento para canjear: <b>${esc(r.label)}</b>. `:"")+(n?`Falta${n.n-cnt>1?"n":""} ${n.n-cnt} sello${n.n-cnt>1?"s":""} para <b>${esc(n.label)}</b>.`:"");
   $("#res").innerHTML=`<div class="card"><div class="who"><h2>${esc(d.name)}</h2><span class="code">${esc(d.code)} · ${cnt}/${max}</span></div><div class="grid">${g}</div><div class="status">${stt}</div></div>
    <div class="acts"><button class="btn pri big" data-a="add" ${cnt>=max?"disabled":""}>+ Poner sello</button><button class="btn" data-a="undo" ${cnt?"":"disabled"}>Deshacer sello</button><button class="btn" data-a="redeem" ${r?"":"disabled"}>Canjear ${r?esc(r.label):"premio"}</button>
    <button class="btn wide" data-a="next">Escanear otro cliente</button></div>`;

@@ -81,6 +81,7 @@ body.busy .btn{pointer-events:none;opacity:.6}
 .sub{font-size:13px;color:var(--mut);margin:2px 0 0;font-weight:400}
 
 .barber{display:block;text-align:center;margin-top:28px;color:var(--mut);font-size:14px}
+.st small.used{color:var(--mut);text-decoration:line-through;font-weight:500}
 </style>
 </head>
 <body>
@@ -118,6 +119,7 @@ let prog={shop:"",steps:[]}, card, prevCount=null;
 const steps=()=>[...(prog.steps||[])].filter(s=>s.n>0).sort((a,b)=>a.n-b.n);
 const maxN=()=>{const s=steps();return s.length?s[s.length-1].n:10};
 const reached=c=>steps().filter(s=>c>=s.n).pop()||null;
+const avail=(c,u)=>steps().filter(s=>c>=s.n&&!(u||[]).includes(s.n)).pop()||null;
 const nextS=c=>steps().find(s=>s.n>c);
 const fmt=t=>new Date(t).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const SCI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg>';
@@ -129,10 +131,10 @@ function render(){
   const sm={};steps().forEach(s=>sm[s.n]=s.label);
   let g="";
   for(let i=1;i<=max;i++){const on=i<=cnt,r=((i*37)%17)-8;
-    g+=`<div class="st${on?" on":""}${sm[i]?" prize":""}${on&&prevCount!=null&&i>prevCount?" new":""}" style="--r:${r}deg"><div class="dot">${on?SCI:i}</div>${sm[i]?`<small>${esc(sm[i])}</small>`:""}</div>`}
+    g+=`<div class="st${on?" on":""}${sm[i]?" prize":""}${on&&prevCount!=null&&i>prevCount?" new":""}" style="--r:${r}deg"><div class="dot">${on?SCI:i}</div>${sm[i]?`<small${(d.used||[]).includes(i)?' class="used"':""}>${esc(sm[i])}</small>`:""}</div>`}
   prevCount=cnt;
-  const r=reached(cnt), n=nextS(cnt);
-  const st=cnt>=max?`¡Tarjeta completa! Premio disponible: <b>${esc(r?r.label:"")}</b>`:(r?`Descuento disponible ahora: <b>${esc(r.label)}</b>. `:"")+(n?`Faltan ${n.n-cnt} sello${n.n-cnt>1?"s":""} para <b>${esc(n.label)}</b>.`:"");
+  const r=avail(cnt,d.used), n=nextS(cnt);
+  const st=cnt>=max?`¡Tarjeta completa! Premio disponible: <b>${esc(r?r.label:"")}</b>`:(r?`Descuento para canjear: <b>${esc(r.label)}</b>. `:"")+(n?`Faltan ${n.n-cnt} sello${n.n-cnt>1?"s":""} para <b>${esc(n.label)}</b>.`:"");
   const H=[...(d.history||[])].reverse().slice(0,12);
   const link=location.origin+location.pathname+"?b="+encodeURIComponent(B)+"&k="+C;
   $("#shop").textContent=prog.shop||"Barbería";document.title=(prog.shop||"Barbería")+" · mi tarjeta";

@@ -139,7 +139,7 @@ function render(){
   $("#p-client").innerHTML=`<div class="cl"><div style="text-align:center"><div class="qr">${qrIMG(link)}</div><p class="note">Mostrá este QR en cada corte para sumar tu sello. Para guardarlo, mantenelo apretado y elegí “Descargar imagen”.</p></div>
     <div class="card"><div class="who"><h2>${esc(d.name)}</h2><span class="code">${esc(d.code)} · ${cnt}/${max}</span></div><div class="grid">${g}</div><div class="status">${st}</div></div></div>
     ${H.length?`<div class="sec"><h3>Últimos movimientos</h3><ul class="hist">${H.map(x=>`<li><span>${x.a==="+1"?"Sello":x.a==="-1"?"Sello anulado":"Canje: "+esc(x.r||"premio")}</span><span>${esc(fmt(x.t))}</span></li>`).join("")}</ul></div>`:""}
-    <a class="barber" href="${esc(API+"?b="+encodeURIComponent(B)+"&k="+C)}">¿Sos el barbero? Abrir para sellar</a>`;
+    <a class="barber" href="${esc("barbero.html?b="+encodeURIComponent(B)+"&k="+C)}">¿Sos el barbero? Abrir para sellar</a>`;
   view("client");
 }
 function remember(c){C=c;store.set(c);try{history.replaceState(null,"",location.pathname+"?b="+encodeURIComponent(B)+"&k="+c)}catch(_){}}

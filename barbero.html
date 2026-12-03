@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.05;margin:0;text-wrap:balance}
 .top{background:var(--band);color:#fff;padding:22px max(5vw,16px) 0;position:relative}
-.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#fff 14px 28px,#1d4ed8 28px 42px,#fff 42px 56px)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#fff 14px 28px,var(--stripe2,#1d4ed8) 28px 42px,#fff 42px 56px)}
 .top h1{font-size:clamp(30px,6vw,44px)}
 .top p{margin:4px 0 16px;color:#c9cbd1;font-size:14px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;padding-bottom:6px}
@@ -90,6 +90,18 @@ body.busy .btn{pointer-events:none;opacity:.6}
 .stack{display:grid;gap:10px;max-width:420px;margin:0 auto}
 .foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 .st small.used{color:var(--mut);text-decoration:line-through;font-weight:500}
+.top{display:flow-root}
+#brandLogo{float:left;width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 14px 10px 0;border:2px solid #fff;background:#fff}
+.tabs{clear:both}
+.bprev{display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;color:#fff;min-height:88px}
+.bprev img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#fff}
+.bprev b{font:600 26px Oswald,sans-serif;flex:1}
+.bprev .bacc{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.themes{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-weight:600;cursor:pointer}
+.sw i{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--sb) 50%,var(--sa) 50%);border:1px solid #fff}
+.sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+input[type=color]{width:56px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:3px}
 </style>
 </head>
 <body>
@@ -124,6 +136,20 @@ body.busy .btn{pointer-events:none;opacity:.6}
 const API = "https://script.google.com/macros/s/AKfycbx-ezgzLZevlaT6OQkMPGBOTT8941lRHHLoFZ6WW2_kdL3QUSxPlEZ-ocI_B27Kf6Zl2A/exec";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const THEMES={clasico:{n:"Clásico",band:"#15171c",acc:"#c1121f"},dorado:{n:"Dorado",band:"#141210",acc:"#b8860b"},azul:{n:"Azul",band:"#0f2a4a",acc:"#1d5fd1"},verde:{n:"Verde",band:"#0f2e24",acc:"#15803d"},bordo:{n:"Bordó",band:"#2a0f17",acc:"#9f1239"}};
+const okImg=v=>typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+const brandAcc=st=>{st=st||{};const t=THEMES[st.theme]||THEMES.clasico;return /^#[0-9a-f]{6}$/i.test(st.accent||"")?st.accent:t.acc};
+function applyBrand(br){
+  const st=(br&&br.style)||{}, t=THEMES[st.theme]||THEMES.clasico, acc=brandAcc(st), r=document.documentElement.style;
+  r.setProperty("--band",t.band);r.setProperty("--red",acc);r.setProperty("--redk",acc);
+  r.setProperty("--stripe2",(!st.theme||st.theme==="clasico")&&!st.accent?"#1d4ed8":acc);
+  const top=document.querySelector(".top");
+  if(br&&okImg(br.bg)){top.style.backgroundImage=`linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7)),url("${br.bg}")`;top.style.backgroundSize="cover";top.style.backgroundPosition="center"}else top.style.backgroundImage="";
+  let lg=document.getElementById("brandLogo");
+  if(br&&okImg(br.logo)){if(!lg){lg=document.createElement("img");lg.id="brandLogo";lg.alt="";top.prepend(lg)}lg.src=br.logo}else if(lg)lg.remove();
+}
+async function loadBrand(){if(!B)return;const K="brand_"+B;try{const c=localStorage.getItem(K);if(c)applyBrand(JSON.parse(c))}catch(_){}
+  try{const r=await fetch(API+"?api=brand&b="+encodeURIComponent(B),{cache:"no-store"});const br=await r.json();applyBrand(br);try{localStorage.setItem(K,JSON.stringify(br))}catch(_){}}catch(_){}}
 const st={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)};
 const q=new URLSearchParams(location.search);
@@ -140,7 +166,7 @@ const errOf=e=>String((e&&e.message)||e||"Error");
 async function post(o){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});const d=await r.json();if(d.error)throw new Error(d.error);return d}
 async function get(qs){const r=await fetch(API+"?api=card&b="+encodeURIComponent(B)+qs,{cache:"no-store"});return r.json()}
 function show(v){$("#msg").hidden=true;$("#p-login").classList.toggle("on",v==="login");$("#p-scan").classList.toggle("on",v==="scan")}
-function head(){$("#shop").textContent=prog.shop||"Escáner";$("#sub").textContent="Modo barbero · escaneá y sellá";$("#aPanel").href=API+"?b="+encodeURIComponent(B)}
+function head(){loadBrand();$("#shop").textContent=prog.shop||"Escáner";$("#sub").textContent="Modo barbero · escaneá y sellá";$("#aPanel").href=API+"?b="+encodeURIComponent(B)}
 
 /* ---------- tarjeta ---------- */
 function render(){

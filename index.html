@@ -111,7 +111,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const q=new URLSearchParams(location.search);
 const B=(q.get("b")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,30);
-let C=(q.get("c")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+let C=(q.get("k")||q.get("c")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
 const SK="sellos_"+B;
 const store={get(){try{return localStorage.getItem(SK)}catch(_){return null}},set(v){try{localStorage.setItem(SK,v)}catch(_){}}};
 let prog={shop:"",steps:[]}, card, prevCount=null;
@@ -134,15 +134,15 @@ function render(){
   const r=reached(cnt), n=nextS(cnt);
   const st=cnt>=max?`¡Tarjeta completa! Premio disponible: <b>${esc(r?r.label:"")}</b>`:(r?`Descuento disponible ahora: <b>${esc(r.label)}</b>. `:"")+(n?`Faltan ${n.n-cnt} sello${n.n-cnt>1?"s":""} para <b>${esc(n.label)}</b>.`:"");
   const H=[...(d.history||[])].reverse().slice(0,12);
-  const link=location.origin+location.pathname+"?b="+encodeURIComponent(B)+"&c="+C;
+  const link=location.origin+location.pathname+"?b="+encodeURIComponent(B)+"&k="+C;
   $("#shop").textContent=prog.shop||"Barbería";document.title=(prog.shop||"Barbería")+" · mi tarjeta";
   $("#p-client").innerHTML=`<div class="cl"><div style="text-align:center"><div class="qr">${qrIMG(link)}</div><p class="note">Mostrá este QR en cada corte para sumar tu sello. Para guardarlo, mantenelo apretado y elegí “Descargar imagen”.</p></div>
     <div class="card"><div class="who"><h2>${esc(d.name)}</h2><span class="code">${esc(d.code)} · ${cnt}/${max}</span></div><div class="grid">${g}</div><div class="status">${st}</div></div></div>
     ${H.length?`<div class="sec"><h3>Últimos movimientos</h3><ul class="hist">${H.map(x=>`<li><span>${x.a==="+1"?"Sello":x.a==="-1"?"Sello anulado":"Canje: "+esc(x.r||"premio")}</span><span>${esc(fmt(x.t))}</span></li>`).join("")}</ul></div>`:""}
-    <a class="barber" href="${esc(API+"?b="+encodeURIComponent(B)+"&c="+C)}">¿Sos el barbero? Abrir para sellar</a>`;
+    <a class="barber" href="${esc(API+"?b="+encodeURIComponent(B)+"&k="+C)}">¿Sos el barbero? Abrir para sellar</a>`;
   view("client");
 }
-function remember(c){C=c;store.set(c);try{history.replaceState(null,"",location.pathname+"?b="+encodeURIComponent(B)+"&c="+c)}catch(_){}}
+function remember(c){C=c;store.set(c);try{history.replaceState(null,"",location.pathname+"?b="+encodeURIComponent(B)+"&k="+c)}catch(_){}}
 const errOf=e=>String((e&&e.message)||e||"Error");
 async function api(qs){const r=await fetch(API+"?api=card&b="+encodeURIComponent(B)+qs,{cache:"no-store"});return r.json()}
 function apply(data){
@@ -157,7 +157,7 @@ async function load(first){
   if(!C)C=store.get()||"";
   try{
     if(!C){if(first){const d=await api("");if(apply(d))view("login")}return}
-    const d=await api("&c="+C);
+    const d=await api("&k="+C);
     if(!apply(d))return;
     if(!d.card){if(first){C="";view("login")}return}
     card=d.card;remember(card.code);render();

@@ -166,7 +166,7 @@ const errOf=e=>String((e&&e.message)||e||"Error");
 async function post(o){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});const d=await r.json();if(d.error)throw new Error(d.error);return d}
 async function get(qs){const r=await fetch(API+"?api=card&b="+encodeURIComponent(B)+qs,{cache:"no-store"});return r.json()}
 function show(v){$("#msg").hidden=true;$("#p-login").classList.toggle("on",v==="login");$("#p-scan").classList.toggle("on",v==="scan")}
-function head(){loadBrand();$("#shop").textContent=prog.shop||"Escáner";$("#sub").textContent="Modo barbero · escaneá y sellá";$("#aPanel").href=API+"?b="+encodeURIComponent(B)}
+function head(){loadBrand();$("#shop").textContent=prog.shop||"Escáner";$("#sub").textContent="Modo barbero · escaneá y sellá";$("#aPanel").href="panel.html?b="+encodeURIComponent(B)}
 
 /* ---------- tarjeta ---------- */
 function render(){
